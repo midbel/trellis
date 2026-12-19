@@ -224,7 +224,7 @@ type XmlFile struct {
 func NewXml(size Dimension, opts XmlOptions) (View, error) {
 	el := xml.Element{
 		Name: xml.NewName("canvas"),
-		Attributes: []xml.Attribute{
+		Attributes: []*xml.Attribute{
 			xml.NewAttribute(xml.NewName("width"), strconv.Itoa(size.Width)),
 			xml.NewAttribute(xml.NewName("height"), strconv.Itoa(size.Height)),
 			xml.NewAttribute(xml.NewName("orientation"), opts.orient.String()),
@@ -237,10 +237,11 @@ func NewXml(size Dimension, opts XmlOptions) (View, error) {
 }
 
 func (f *XmlFile) Render(w io.Writer) error {
-	var (
-		doc = xml.NewDocument(f.root)
-		enc = xml.NewEncoder(w)
-	)
+	doc, err := xml.NewDocumentFrom(f.root)
+	if err != nil {
+		return err
+	}
+	enc := xml.NewEncoder(w)
 	enc.SetCompact(f.opts.Compact)
 	return enc.Encode(doc)
 }
@@ -284,7 +285,7 @@ type xmlElement struct {
 func newXmlElement(x, y int, opts XmlOptions) *xmlElement {
 	el := &xml.Element{
 		Name: xml.NewName("canvas"),
-		Attributes: []xml.Attribute{
+		Attributes: []*xml.Attribute{
 			xml.NewAttribute(xml.NewName("x"), strconv.Itoa(x)),
 			xml.NewAttribute(xml.NewName("y"), strconv.Itoa(y)),
 		},
@@ -320,7 +321,7 @@ func (e *xmlElement) draw(x, y int, cell Cell) error {
 func createElementForContent(x, y int, val Content) xml.Node {
 	el := xml.Element{
 		Name: xml.NewName("content"),
-		Attributes: []xml.Attribute{
+		Attributes: []*xml.Attribute{
 			xml.NewAttribute(xml.NewName("x"), strconv.Itoa(x)),
 			xml.NewAttribute(xml.NewName("y"), strconv.Itoa(y)),
 		},
@@ -402,7 +403,7 @@ func createManathanRun(c Path) xml.Node {
 
 func xmlPoint(name string, pt Point) xml.Node {
 	el := xml.NewElement(xml.NewName(name))
-	el.Attributes = []xml.Attribute{
+	el.Attributes = []*xml.Attribute{
 		xml.NewAttribute(xml.NewName("x"), strconv.Itoa(pt.X)),
 		xml.NewAttribute(xml.NewName("y"), strconv.Itoa(pt.Y)),
 	}
